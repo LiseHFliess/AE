@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lise Elis | Manual de Identidade Visual Interativo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    
+    <!-- Chosen Palette: Neon Literature (Verde Lima #A0FF50, Rosa Choque #FF50B8, Preto, Branco) -->
+    <!-- Application Structure Plan: 
+         1. Hero Section: Introduces the brand essence immediately with the core typography and colors.
+         2. Dashboard Nav: Sticky navigation to jump between Identity, Logo, Colors, and Typography.
+         3. Identity Section: Interactive cards explaining the brand personality keywords.
+         4. Logo Section: A CSS-constructed representation of the logo rules (Clearspace/sizing) with toggleable guides.
+         5. Color Section: A Chart.js visualizer showing the recommended usage ratio of colors, plus copy-to-clipboard swatches.
+         6. Typography Section: An interactive "Type Tester" where the user can input text to see it in the brand fonts.
+         This structure transforms a static PDF manual into a functional tool for designers and vendors.
+    -->
+    <!-- Visualization & Content Choices:
+         - Brand Balance Chart (Chart.js): Shows that while the neon colors are vital, they should be used sparingly (accents) vs the neutral base. Goal: Inform/Guide.
+         - Interactive Swatches: Click-to-copy functionality. Goal: Utility.
+         - Live Type Tester: Input field updating DOM elements. Goal: Verify legibility and style.
+         - CSS Logo Construction: Uses HTML/CSS to mimic the monogram concept for demonstration without needing external image assets. Goal: Inform.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #F9FAFB;
+            color: #111;
+        }
+        h1, h2, h3, .brand-font {
+            font-family: 'Playfair Display', serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            height: 300px;
+            margin: 0 auto;
+        }
+        .neon-green-bg { background-color: #A0FF50; }
+        .neon-pink-bg { background-color: #FF50B8; }
+        .neon-green-text { color: #A0FF50; }
+        .neon-pink-text { color: #FF50B8; }
+        
+        /* Interactive Clear Space Logic */
+        .logo-box {
+            transition: all 0.3s ease;
+            border: 1px dashed transparent;
+        }
+        .logo-box.show-guides {
+            border-color: #FF50B8;
+            background-color: rgba(160, 255, 80, 0.1);
+        }
+        .clear-space-indicator {
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .logo-box.show-guides .clear-space-indicator {
+            opacity: 1;
+        }
+
+        /* Type Tester Styles */
+        .type-preview {
+            transition: all 0.2s ease;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur shadow-sm border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex-shrink-0 flex items-center gap-2">
+                    <span class="text-2xl brand-font font-bold tracking-tighter">LISE<span class="text-gray-400">/</span>ELIS</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <button onclick="scrollToSection('personality')" class="text-sm uppercase tracking-widest hover:text-[#FF50B8] transition-colors">Personalidade</button>
+                    <button onclick="scrollToSection('logo')" class="text-sm uppercase tracking-widest hover:text-[#FF50B8] transition-colors">Logótipo</button>
+                    <button onclick="scrollToSection('colors')" class="text-sm uppercase tracking-widest hover:text-[#FF50B8] transition-colors">Cores</button>
+                    <button onclick="scrollToSection('typography')" class="text-sm uppercase tracking-widest hover:text-[#FF50B8] transition-colors">Tipografia</button>
+                </div>
+                <!-- Mobile Menu Button (Simplified for this SPA) -->
+                <button onclick="toggleMobileMenu()" class="md:hidden text-2xl">&#9776;</button>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t p-4 flex flex-col space-y-3">
+             <button onclick="scrollToSection('personality')" class="text-left text-sm uppercase">Personalidade</button>
+             <button onclick="scrollToSection('logo')" class="text-left text-sm uppercase">Logótipo</button>
+             <button onclick="scrollToSection('colors')" class="text-left text-sm uppercase">Cores</button>
+             <button onclick="scrollToSection('typography')" class="text-left text-sm uppercase">Tipografia</button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative bg-black text-white overflow-hidden">
+        <div class="absolute top-0 right-0 w-64 h-64 neon-green-bg rounded-full filter blur-[100px] opacity-20 transform translate-x-1/2 -translate-y-1/2"></div>
+        <div class="absolute bottom-0 left-0 w-64 h-64 neon-pink-bg rounded-full filter blur-[100px] opacity-20 transform -translate-x-1/2 translate-y-1/2"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 py-24 sm:px-6 lg:px-8 relative z-10 text-center">
+            <span class="inline-block py-1 px-3 border border-white/30 rounded-full text-xs uppercase tracking-[0.2em] mb-6">Manual de Identidade Visual v1.0</span>
+            <h1 class="text-5xl md:text-7xl font-bold mb-6 leading-tight">
+                A Arte de <span class="neon-green-text italic">Escrever</span><br>
+                A Alma de <span class="neon-pink-text italic">Criar</span>
+            </h1>
+            <p class="text-xl text-gray-300 max-w-2xl mx-auto font-light mb-10">
+                Diretrizes oficiais para a marca Lise Elis. Uma fusão entre a elegância clássica da literatura e a audácia da modernidade.
+            </p>
+            <button onclick="scrollToSection('personality')" class="bg-white text-black px-8 py-3 uppercase tracking-widest text-sm font-bold hover:bg-[#A0FF50] hover:text-black transition-colors duration-300">
+                Explorar Marca
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-24">
+
+        <!-- SECTION 1: PERSONALITY -->
+        <section id="personality" class="scroll-mt-24">
+            <div class="mb-10 border-l-4 border-[#FF50B8] pl-6">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">Personalidade da Marca</h2>
+                <p class="text-gray-600 max-w-3xl">
+                    A identidade da Lise Elis não é apenas visual; é emocional. Antes de aplicar o logótipo, entenda os pilares que sustentam a nossa comunicação. A marca vive no contraste entre o antigo (serifas) e o novo (cores néon).
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Card 1 -->
+                <div class="group relative bg-white p-8 rounded-xl shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 overflow-hidden">
+                    <div class="absolute top-0 left-0 w-1 h-full neon-pink-bg transform scale-y-0 group-hover:scale-y-100 transition-transform duration-300"></div>
+                    <div class="text-4xl mb-4">⚡</div>
+                    <h3 class="text-xl font-bold mb-2">Modernidade & Audácia</h3>
+                    <p class="text-sm text-gray-500 mb-4">Ousadia no uso da cor.</p>
+                    <p class="text-gray-700 text-sm leading-relaxed">
+                        Não temos medo de nos destacar. O Rosa Choque e o Verde Lima quebram a monotonia, representando uma autora que traz frescura ao mercado.
+                    </p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="group relative bg-white p-8 rounded-xl shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 overflow-hidden">
+                    <div class="absolute top-0 left-0 w-1 h-full bg-black transform scale-y-0 group-hover:scale-y-100 transition-transform duration-300"></div>
+                    <div class="text-4xl mb-4">✒️</div>
+                    <h3 class="text-xl font-bold mb-2">Elegância Literária</h3>
+                    <p class="text-sm text-gray-500 mb-4">Respeito pela tradição.</p>
+                    <p class="text-gray-700 text-sm leading-relaxed">
+                        As serifas da tipografia Playfair Display conectam-nos à história da literatura. Somos clássicos na forma, mas modernos na execução.
+                    </p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="group relative bg-white p-8 rounded-xl shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 overflow-hidden">
+                    <div class="absolute top-0 left-0 w-1 h-full neon-green-bg transform scale-y-0 group-hover:scale-y-100 transition-transform duration-300"></div>
+                    <div class="text-4xl mb-4">✨</div>
+                    <h3 class="text-xl font-bold mb-2">Paixão & Criação</h3>
+                    <p class="text-sm text-gray-500 mb-4">A essência da arte.</p>
+                    <p class="text-gray-700 text-sm leading-relaxed">
+                        O monograma entrelaçado simboliza a união inseparável entre a autora e a sua obra. A criação é um processo contínuo e vibrante.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: LOGO -->
+        <section id="logo" class="scroll-mt-24">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+                <div>
+                    <div class="mb-8 border-l-4 border-[#A0FF50] pl-6">
+                        <h2 class="text-3xl font-bold text-gray-900 mb-4">O Logótipo</h2>
+                        <p class="text-gray-600 mb-4">
+                            O nosso símbolo principal. Deve ser tratado com respeito, garantindo sempre a sua legibilidade e integridade.
+                        </p>
+                        <div class="flex gap-4">
+                            <button id="toggleGuidesBtn" class="bg-gray-900 text-white px-4 py-2 rounded text-xs uppercase tracking-wider hover:bg-gray-700 transition">
+                                Alternar Guias de Proteção
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6 text-sm text-gray-600">
+                        <div class="flex items-start">
+                            <span class="font-bold text-black w-24 shrink-0">Área de Reserva:</span>
+                            <p>Equivalente à altura da letra "E" do monograma a toda a volta. Nenhum texto ou imagem deve invadir este espaço.</p>
+                        </div>
+                        <div class="flex items-start">
+                            <span class="font-bold text-black w-24 shrink-0">Tamanho Mín.:</span>
+                            <p>Digital: 150px de largura. Impresso: 3cm. Se for menor, use apenas o Monograma "AE".</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Logo Visualization -->
+                <div class="bg-gray-50 flex items-center justify-center p-12 rounded-xl border border-gray-200 relative">
+                    <!-- This div mimics the logo structure for HTML display purposes -->
+                    <div id="logoVisual" class="logo-box relative p-6 inline-flex flex-col items-center justify-center">
+                        
+                        <!-- Clear Space Indicators (Hidden by default) -->
+                        <div class="clear-space-indicator absolute -top-4 left-1/2 -translate-x-1/2 text-[10px] text-[#FF50B8] font-mono">x</div>
+                        <div class="clear-space-indicator absolute -bottom-4 left-1/2 -translate-x-1/2 text-[10px] text-[#FF50B8] font-mono">x</div>
+                        <div class="clear-space-indicator absolute top-1/2 -left-6 -translate-y-1/2 text-[10px] text-[#FF50B8] font-mono">x</div>
+                        <div class="clear-space-indicator absolute top-1/2 -right-6 -translate-y-1/2 text-[10px] text-[#FF50B8] font-mono">x</div>
+
+                        <!-- Monogram Representation -->
+                        <div class="relative w-32 h-32 mb-4">
+                            <!-- Styled A -->
+                            <span class="brand-font text-9xl absolute left-0 top-0 neon-green-text mix-blend-multiply z-10 leading-none" style="filter: drop-shadow(2px 2px 0px rgba(0,0,0,0.05));">A</span>
+                            <!-- Styled E -->
+                            <span class="brand-font text-9xl absolute right-0 top-4 neon-pink-text mix-blend-multiply z-0 leading-none" style="filter: drop-shadow(-2px -2px 0px rgba(0,0,0,0.05));">E</span>
+                        </div>
+                        
+                        <!-- Text -->
+                        <div class="text-center z-20 mt-4">
+                            <h3 class="font-sans text-xl tracking-[0.3em] font-bold text-gray-900 uppercase mb-1">Lise Elis</h3>
+                            <span class="font-sans text-[0.6rem] tracking-[0.5em] text-gray-500 uppercase block">Autora</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Do's and Don'ts -->
+            <div class="mt-12 grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="text-center">
+                    <div class="h-24 bg-white border border-gray-200 flex items-center justify-center mb-2 rounded relative">
+                        <span class="text-4xl text-gray-900 font-bold brand-font">AE</span>
+                        <div class="absolute top-2 right-2 text-green-500">✓</div>
+                    </div>
+                    <span class="text-xs text-gray-500 uppercase">Fundo Claro</span>
+                </div>
+                <div class="text-center">
+                    <div class="h-24 bg-black flex items-center justify-center mb-2 rounded relative">
+                        <span class="text-4xl text-white font-bold brand-font">AE</span>
+                        <div class="absolute top-2 right-2 text-green-500">✓</div>
+                    </div>
+                    <span class="text-xs text-gray-500 uppercase">Fundo Escuro (Inv)</span>
+                </div>
+                <div class="text-center">
+                    <div class="h-24 bg-red-100 border border-red-200 flex items-center justify-center mb-2 rounded relative overflow-hidden">
+                        <span class="text-4xl text-gray-900 font-bold brand-font transform rotate-12 scale-x-150">AE</span>
+                        <div class="absolute top-2 right-2 text-red-500">✗</div>
+                    </div>
+                    <span class="text-xs text-gray-500 uppercase">Distorção</span>
+                </div>
+                <div class="text-center">
+                    <div class="h-24 neon-green-bg flex items-center justify-center mb-2 rounded relative">
+                        <span class="text-4xl text-[#FF50B8] font-bold brand-font">AE</span>
+                        <div class="absolute top-2 right-2 text-red-500">✗</div>
+                    </div>
+                    <span class="text-xs text-gray-500 uppercase">Baixo Contraste</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: COLORS -->
+        <section id="colors" class="scroll-mt-24 bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                <!-- Chart Col -->
+                <div class="md:col-span-1">
+                    <h2 class="text-3xl font-bold text-gray-900 mb-4 brand-font">Paleta Cromática</h2>
+                    <p class="text-sm text-gray-600 mb-6">
+                        O equilíbrio é a chave. As cores néon são o nosso "tempero", não o prato principal. Use-as para destacar, não para cansar a vista.
+                    </p>
+                    <div class="chart-container">
+                        <canvas id="colorChart"></canvas>
+                    </div>
+                    <p class="text-xs text-center text-gray-400 mt-4">Proporção de uso recomendada</p>
+                </div>
+
+                <!-- Swatches Col -->
+                <div class="md:col-span-2">
+                    <h3 class="text-lg font-bold mb-6 uppercase tracking-widest text-gray-400 text-xs">Cores de Destaque (Clique para copiar)</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+                        <!-- Lime -->
+                        <button onclick="copyColor('#A0FF50', 'msg-lime')" class="flex items-center p-4 rounded-lg border border-gray-100 hover:shadow-md transition bg-white group text-left w-full">
+                            <div class="w-16 h-16 rounded-full shadow-inner mr-4 neon-green-bg flex-shrink-0"></div>
+                            <div>
+                                <span class="block font-bold text-gray-900">Verde Lima (A)</span>
+                                <span class="block text-xs text-gray-500 font-mono mt-1">HEX: #A0FF50</span>
+                                <span class="block text-xs text-gray-500 font-mono">RGB: 160, 255, 80</span>
+                                <span id="msg-lime" class="text-[10px] text-green-600 font-bold opacity-0 transition-opacity">Copiado!</span>
+                            </div>
+                        </button>
+                        <!-- Pink -->
+                        <button onclick="copyColor('#FF50B8', 'msg-pink')" class="flex items-center p-4 rounded-lg border border-gray-100 hover:shadow-md transition bg-white group text-left w-full">
+                            <div class="w-16 h-16 rounded-full shadow-inner mr-4 neon-pink-bg flex-shrink-0"></div>
+                            <div>
+                                <span class="block font-bold text-gray-900">Rosa Choque (E)</span>
+                                <span class="block text-xs text-gray-500 font-mono mt-1">HEX: #FF50B8</span>
+                                <span class="block text-xs text-gray-500 font-mono">RGB: 255, 80, 184</span>
+                                <span id="msg-pink" class="text-[10px] text-pink-600 font-bold opacity-0 transition-opacity">Copiado!</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <h3 class="text-lg font-bold mb-6 uppercase tracking-widest text-gray-400 text-xs">Cores Base</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="p-4 rounded-lg border border-gray-100 bg-gray-50 text-center">
+                            <div class="w-8 h-8 rounded-full bg-black mx-auto mb-2"></div>
+                            <span class="text-xs font-bold block">Preto</span>
+                            <span class="text-[10px] font-mono text-gray-500">#000000</span>
+                        </div>
+                        <div class="p-4 rounded-lg border border-gray-100 bg-gray-50 text-center">
+                            <div class="w-8 h-8 rounded-full bg-white border border-gray-200 mx-auto mb-2"></div>
+                            <span class="text-xs font-bold block">Branco</span>
+                            <span class="text-[10px] font-mono text-gray-500">#FFFFFF</span>
+                        </div>
+                        <div class="p-4 rounded-lg border border-gray-100 bg-gray-50 text-center">
+                            <div class="w-8 h-8 rounded-full bg-[#E5E5E5] mx-auto mb-2"></div>
+                            <span class="text-xs font-bold block">Cinza Suave</span>
+                            <span class="text-[10px] font-mono text-gray-500">#E5E5E5</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: TYPOGRAPHY -->
+        <section id="typography" class="scroll-mt-24">
+            <div class="mb-8 border-l-4 border-black pl-6">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4 brand-font">Laboratório Tipográfico</h2>
+                <p class="text-gray-600 max-w-2xl">
+                    Utilize este espaço interativo para testar como os seus títulos e textos irão aparecer em materiais reais.
+                    <br><strong>Títulos:</strong> Playfair Display Bold. <strong>Texto:</strong> Montserrat Light.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
+                <!-- Input Area -->
+                <div class="bg-gray-50 p-6 border-b border-gray-100">
+                    <label class="block text-xs font-bold uppercase text-gray-500 mb-2">Digite o seu texto aqui:</label>
+                    <input type="text" id="typeTesterInput" value="A Criatividade é a Inteligência a Divertir-se" 
+                           class="w-full text-lg p-4 rounded border border-gray-300 focus:border-[#FF50B8] focus:ring-1 focus:ring-[#FF50B8] outline-none transition-colors">
+                </div>
+
+                <!-- Preview Area -->
+                <div class="p-8 grid grid-cols-1 md:grid-cols-2 gap-12">
+                    <!-- Primary Font -->
+                    <div>
+                        <div class="flex justify-between items-center mb-4 border-b border-gray-100 pb-2">
+                            <span class="text-xs font-bold uppercase text-gray-400">Títulos (Playfair Display Bold)</span>
+                            <span class="text-xs font-mono text-gray-300">Aa</span>
+                        </div>
+                        <div id="previewPrimary" class="brand-font font-bold text-4xl md:text-5xl text-gray-900 leading-tight type-preview break-words">
+                            A Criatividade é a Inteligência a Divertir-se
+                        </div>
+                        <p class="mt-4 text-xs text-gray-400">Uso: Capas de livros, Manchetes, Banners promocionais.</p>
+                    </div>
+
+                    <!-- Secondary Font -->
+                    <div>
+                        <div class="flex justify-between items-center mb-4 border-b border-gray-100 pb-2">
+                            <span class="text-xs font-bold uppercase text-gray-400">Corpo (Montserrat Light)</span>
+                            <span class="text-xs font-mono text-gray-300">Aa</span>
+                        </div>
+                        <div id="previewSecondary" class="font-sans font-light text-lg text-gray-600 leading-relaxed type-preview break-words">
+                            A Criatividade é a Inteligência a Divertir-se
+                        </div>
+                        <p class="mt-4 text-xs text-gray-400">Uso: Sinopses, posts de redes sociais, conteúdo do site.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-900 text-white py-12 mt-12 border-t-4 border-[#A0FF50]">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <span class="brand-font text-2xl font-bold mb-4 block">LISE ELIS</span>
+            <p class="text-gray-500 text-sm mb-6">Identidade Visual desenvolvida para inspirar.</p>
+            <div class="flex justify-center gap-4 text-xs uppercase tracking-widest text-gray-600">
+                <span>© 2025 Lise Elis</span>
+                <span>•</span>
+                <span>Manual Digital</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- Navigation Logic ---
+        function scrollToSection(id) {
+            const element = document.getElementById(id);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth' });
+            }
+            // Close mobile menu if open
+            const menu = document.getElementById('mobile-menu');
+            if (!menu.classList.contains('hidden')) {
+                menu.classList.add('hidden');
+            }
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // --- Color Chart Logic (Chart.js) ---
+        // Shows the recommended balance of color usage
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctx = document.getElementById('colorChart').getContext('2d');
+            
+            // Data derived from the visual balance described in the manual
+            const data = {
+                labels: ['Branco/Espaço Negativo', 'Preto/Texto', 'Cinza Suave', 'Verde Lima (Destaque)', 'Rosa Choque (Destaque)'],
+                datasets: [{
+                    data: [55, 25, 10, 5, 5], 
+                    backgroundColor: [
+                        '#FFFFFF', // White
+                        '#111111', // Black
+                        '#E5E5E5', // Grey
+                        '#A0FF50', // Lime
+                        '#FF50B8'  // Pink
+                    ],
+                    borderWidth: 1,
+                    borderColor: '#E5E7EB',
+                    hoverOffset: 4
+                }]
+            };
+
+            const config = {
+                type: 'doughnut',
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false // Hide default legend for cleaner look
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' ' + context.label + ': ' + context.raw + '%';
+                                }
+                            },
+                            backgroundColor: 'rgba(0,0,0,0.8)',
+                            padding: 12,
+                            cornerRadius: 8,
+                            displayColors: true
+                        }
+                    },
+                    cutout: '70%', // Thinner ring for elegance
+                    animation: {
+                        animateScale: true,
+                        animateRotate: true
+                    }
+                }
+            };
+
+            new Chart(ctx, config);
+        });
+
+        // --- Copy to Clipboard Logic ---
+        function copyColor(hex, msgId) {
+            navigator.clipboard.writeText(hex).then(() => {
+                const msgEl = document.getElementById(msgId);
+                msgEl.style.opacity = '1';
+                setTimeout(() => {
+                    msgEl.style.opacity = '0';
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy: ', err);
+            });
+        }
+
+        // --- Type Tester Logic ---
+        const input = document.getElementById('typeTesterInput');
+        const previewPrimary = document.getElementById('previewPrimary');
+        const previewSecondary = document.getElementById('previewSecondary');
+
+        input.addEventListener('input', (e) => {
+            const text = e.target.value || 'Digite algo...'; // Fallback text
+            previewPrimary.textContent = text;
+            previewSecondary.textContent = text;
+        });
+
+        // --- Logo Guides Toggle Logic ---
+        const toggleBtn = document.getElementById('toggleGuidesBtn');
+        const logoVisual = document.getElementById('logoVisual');
+        let guidesActive = false;
+
+        toggleBtn.addEventListener('click', () => {
+            guidesActive = !guidesActive;
+            if (guidesActive) {
+                logoVisual.classList.add('show-guides');
+                toggleBtn.textContent = "Ocultar Guias";
+                toggleBtn.classList.add('bg-gray-700');
+            } else {
+                logoVisual.classList.remove('show-guides');
+                toggleBtn.textContent = "Alternar Guias de Proteção";
+                toggleBtn.classList.remove('bg-gray-700');
+            }
+        });
+
+    </script>
+</body>
+</html>
